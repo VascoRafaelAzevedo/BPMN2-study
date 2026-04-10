@@ -1,0 +1,588 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Web Modeler" exporterVersion="e103445" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.8.0">
+  <bpmn:collaboration id="Collaboration_processo3">
+    <bpmn:participant id="Participant_retailmax" name="LANÇAMENTO DE CAMPANHA PROMOCIONAL" processRef="Process_campanha" />
+    <bpmn:participant id="Participant_responsaveis_loja" name="Responsáveis de Loja" />
+    <bpmn:messageFlow id="MsgFlow_notifica_lojas" name="Email com instruções de montagem" sourceRef="Task_notificar_responsaveis" targetRef="Participant_responsaveis_loja" />
+    <bpmn:messageFlow id="MsgFlow_confirmacao_lojas" name="Confirmação de receção" sourceRef="Participant_responsaveis_loja" targetRef="CatchEvent_confirmacao_recepcao" />
+    <bpmn:messageFlow id="MsgFlow_registo_fotografico" name="Registo fotográfico para validação" sourceRef="Task_registar_fotos" targetRef="Participant_responsaveis_loja" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_campanha" name="Processo 3 – Lançamento de Campanha Promocional" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_campanha">
+      <bpmn:lane id="Lane_marketing" name="Equipa de Marketing">
+        <bpmn:flowNodeRef>StartEvent_plano_aprovado</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_split_paralelo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_join_paralelo</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_autorizar_ativacao</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_emitir_comunicacao_oficial</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Timer_15dias</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>SubProcess_analise_performance</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_campanha_encerrada</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_design" name="Equipa de Design">
+        <bpmn:flowNodeRef>Task_criar_materiais</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_join_design</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_submeter_aprovacao</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_aprovacao_materiais</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_rever_materiais</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_ecommerce" name="Equipa de E-Commerce">
+        <bpmn:flowNodeRef>Gateway_join_ecommerce</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_configurar_shopify</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_realizar_testes</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_testes_ok</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_corrigir_configuracao</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_lojas" name="Equipa de Lojas Físicas">
+        <bpmn:flowNodeRef>Task_preparar_kits</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_notificar_responsaveis</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>CatchEvent_confirmacao_recepcao</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_registar_fotos</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_afixar_cartazes</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_etiquetar_artigos</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_reorganizar_layout</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="StartEvent_plano_aprovado" name="Plano trimestral aprovado">
+      <bpmn:outgoing>Flow_inicio_gateway_split</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:parallelGateway id="Gateway_split_paralelo" name="Iniciar fluxos paralelos">
+      <bpmn:incoming>Flow_inicio_gateway_split</bpmn:incoming>
+      <bpmn:outgoing>Flow_split_para_design</bpmn:outgoing>
+      <bpmn:outgoing>Flow_split_para_ecommerce</bpmn:outgoing>
+      <bpmn:outgoing>Flow_split_para_lojas_aguarda</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:parallelGateway id="Gateway_join_paralelo" name="Aguardar conclusão dos 3 fluxos">
+      <bpmn:incoming>Flow_aprovado_join</bpmn:incoming>
+      <bpmn:incoming>Flow_conforme_join</bpmn:incoming>
+      <bpmn:incoming>Flow_fotos_join</bpmn:incoming>
+      <bpmn:outgoing>Flow_join_para_autorizar</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:userTask id="Task_autorizar_ativacao" name="Autorizar ativação da campanha">
+      <bpmn:incoming>Flow_join_para_autorizar</bpmn:incoming>
+      <bpmn:outgoing>Flow_autorizar_para_emitir</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sendTask id="Task_emitir_comunicacao_oficial" name="Emitir comunicação oficial a todos os canais">
+      <bpmn:incoming>Flow_autorizar_para_emitir</bpmn:incoming>
+      <bpmn:outgoing>Flow_emitir_para_timer</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:intermediateCatchEvent id="Timer_15dias" name="15 dias após lançamento">
+      <bpmn:incoming>Flow_emitir_para_timer</bpmn:incoming>
+      <bpmn:outgoing>Flow_timer_para_analise</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerDef_15dias">
+        <bpmn:timeDuration xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="bpmn:tFormalExpression">P15D</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:subProcess id="SubProcess_analise_performance" name="Análise de Performance">
+      <bpmn:incoming>Flow_timer_para_analise</bpmn:incoming>
+      <bpmn:outgoing>Flow_analise_para_fim</bpmn:outgoing>
+      <bpmn:startEvent id="SubStart_analise" name="15 dias decorridos">
+        <bpmn:outgoing>SubFlow_start_recolher</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:serviceTask id="SubTask_recolher_dados" name="Recolher dados de vendas do ERP e Shopify">
+        <bpmn:incoming>SubFlow_start_recolher</bpmn:incoming>
+        <bpmn:outgoing>SubFlow_recolher_calcular</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:task id="SubTask_calcular_roi" name="Calcular ROI da campanha">
+        <bpmn:incoming>SubFlow_recolher_calcular</bpmn:incoming>
+        <bpmn:outgoing>SubFlow_calcular_comparar</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:task id="SubTask_comparar_benchmarks" name="Comparar com benchmarks históricos">
+        <bpmn:incoming>SubFlow_calcular_comparar</bpmn:incoming>
+        <bpmn:outgoing>SubFlow_comparar_relatorio</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:task id="SubTask_elaborar_relatorio" name="Elaborar relatório final">
+        <bpmn:incoming>SubFlow_comparar_relatorio</bpmn:incoming>
+        <bpmn:outgoing>SubFlow_relatorio_submeter</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:sendTask id="SubTask_submeter_relatorio" name="Submeter relatório à administração">
+        <bpmn:incoming>SubFlow_relatorio_submeter</bpmn:incoming>
+        <bpmn:outgoing>SubFlow_submeter_fim</bpmn:outgoing>
+      </bpmn:sendTask>
+      <bpmn:endEvent id="SubEnd_analise" name="Relatório submetido">
+        <bpmn:incoming>SubFlow_submeter_fim</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="SubFlow_start_recolher" sourceRef="SubStart_analise" targetRef="SubTask_recolher_dados" />
+      <bpmn:sequenceFlow id="SubFlow_recolher_calcular" sourceRef="SubTask_recolher_dados" targetRef="SubTask_calcular_roi" />
+      <bpmn:sequenceFlow id="SubFlow_calcular_comparar" sourceRef="SubTask_calcular_roi" targetRef="SubTask_comparar_benchmarks" />
+      <bpmn:sequenceFlow id="SubFlow_comparar_relatorio" sourceRef="SubTask_comparar_benchmarks" targetRef="SubTask_elaborar_relatorio" />
+      <bpmn:sequenceFlow id="SubFlow_relatorio_submeter" sourceRef="SubTask_elaborar_relatorio" targetRef="SubTask_submeter_relatorio" />
+      <bpmn:sequenceFlow id="SubFlow_submeter_fim" sourceRef="SubTask_submeter_relatorio" targetRef="SubEnd_analise" />
+    </bpmn:subProcess>
+    <bpmn:endEvent id="EndEvent_campanha_encerrada" name="Campanha encerrada">
+      <bpmn:incoming>Flow_analise_para_fim</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_criar_materiais" name="Criar materiais gráficos">
+      <bpmn:incoming>Flow_split_para_design</bpmn:incoming>
+      <bpmn:outgoing>Flow_criar_submeter</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_join_design" name="">
+      <bpmn:incoming>Flow_criar_submeter</bpmn:incoming>
+      <bpmn:incoming>Flow_rever_submeter</bpmn:incoming>
+      <bpmn:outgoing>Flow_join_design_submeter</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_submeter_aprovacao" name="Submeter materiais para aprovação">
+      <bpmn:incoming>Flow_join_design_submeter</bpmn:incoming>
+      <bpmn:outgoing>Flow_submeter_gateway</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_aprovacao_materiais" name="Materiais aprovados?">
+      <bpmn:incoming>Flow_submeter_gateway</bpmn:incoming>
+      <bpmn:outgoing>Flow_aprovado_join</bpmn:outgoing>
+      <bpmn:outgoing>Flow_reprovado_rever</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_rever_materiais" name="Rever materiais com base em feedback">
+      <bpmn:incoming>Flow_reprovado_rever</bpmn:incoming>
+      <bpmn:outgoing>Flow_rever_submeter</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_join_ecommerce" name="">
+      <bpmn:incoming>Flow_split_para_ecommerce</bpmn:incoming>
+      <bpmn:incoming>Flow_corrigir_configurar</bpmn:incoming>
+      <bpmn:outgoing>Flow_join_ecommerce_configurar</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_configurar_shopify" name="Configurar promoções no Shopify">
+      <bpmn:incoming>Flow_join_ecommerce_configurar</bpmn:incoming>
+      <bpmn:outgoing>Flow_configurar_testar</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_realizar_testes" name="Realizar testes de validação em staging">
+      <bpmn:incoming>Flow_configurar_testar</bpmn:incoming>
+      <bpmn:outgoing>Flow_testar_gateway</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_testes_ok" name="Testes conformes?">
+      <bpmn:incoming>Flow_testar_gateway</bpmn:incoming>
+      <bpmn:outgoing>Flow_conforme_join</bpmn:outgoing>
+      <bpmn:outgoing>Flow_falhou_corrigir</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_corrigir_configuracao" name="Corrigir configuração">
+      <bpmn:incoming>Flow_falhou_corrigir</bpmn:incoming>
+      <bpmn:outgoing>Flow_corrigir_configurar</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_preparar_kits" name="Preparar kits de comunicação física">
+      <bpmn:incoming>Flow_aprovado_para_lojas</bpmn:incoming>
+      <bpmn:outgoing>Flow_kits_notificar</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sendTask id="Task_notificar_responsaveis" name="Notificar responsáveis de loja por email">
+      <bpmn:incoming>Flow_kits_notificar</bpmn:incoming>
+      <bpmn:outgoing>Flow_notificar_catch</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:intermediateCatchEvent id="CatchEvent_confirmacao_recepcao" name="Confirmação de receção recebida (todos)">
+      <bpmn:incoming>Flow_notificar_catch</bpmn:incoming>
+      <bpmn:outgoing>Flow_catch_afixar</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MsgDef_confirmacao" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_afixar_cartazes" name="Afixar cartazes">
+      <bpmn:incoming>Flow_catch_afixar</bpmn:incoming>
+      <bpmn:outgoing>Flow_afixar_etiquetar</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_etiquetar_artigos" name="Etiquetar artigos em promoção">
+      <bpmn:incoming>Flow_afixar_etiquetar</bpmn:incoming>
+      <bpmn:outgoing>Flow_etiquetar_reorganizar</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_reorganizar_layout" name="Reorganizar layout do ponto de venda">
+      <bpmn:incoming>Flow_etiquetar_reorganizar</bpmn:incoming>
+      <bpmn:outgoing>Flow_reorganizar_fotos</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sendTask id="Task_registar_fotos" name="Registar e enviar registo fotográfico">
+      <bpmn:incoming>Flow_reorganizar_fotos</bpmn:incoming>
+      <bpmn:outgoing>Flow_fotos_join</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sequenceFlow id="Flow_inicio_gateway_split" sourceRef="StartEvent_plano_aprovado" targetRef="Gateway_split_paralelo" />
+    <bpmn:sequenceFlow id="Flow_join_para_autorizar" sourceRef="Gateway_join_paralelo" targetRef="Task_autorizar_ativacao" />
+    <bpmn:sequenceFlow id="Flow_autorizar_para_emitir" sourceRef="Task_autorizar_ativacao" targetRef="Task_emitir_comunicacao_oficial" />
+    <bpmn:sequenceFlow id="Flow_emitir_para_timer" sourceRef="Task_emitir_comunicacao_oficial" targetRef="Timer_15dias" />
+    <bpmn:sequenceFlow id="Flow_timer_para_analise" sourceRef="Timer_15dias" targetRef="SubProcess_analise_performance" />
+    <bpmn:sequenceFlow id="Flow_analise_para_fim" sourceRef="SubProcess_analise_performance" targetRef="EndEvent_campanha_encerrada" />
+    <bpmn:sequenceFlow id="Flow_split_para_design" name="Fluxo Design" sourceRef="Gateway_split_paralelo" targetRef="Task_criar_materiais" />
+    <bpmn:sequenceFlow id="Flow_split_para_ecommerce" name="Fluxo E-Commerce" sourceRef="Gateway_split_paralelo" targetRef="Gateway_join_ecommerce" />
+    <bpmn:sequenceFlow id="Flow_split_para_lojas_aguarda" name="Fluxo Lojas Físicas" sourceRef="Gateway_split_paralelo" targetRef="Task_preparar_kits" />
+    <bpmn:sequenceFlow id="Flow_criar_submeter" sourceRef="Task_criar_materiais" targetRef="Gateway_join_design" />
+    <bpmn:sequenceFlow id="Flow_submeter_gateway" sourceRef="Task_submeter_aprovacao" targetRef="Gateway_aprovacao_materiais" />
+    <bpmn:sequenceFlow id="Flow_aprovado_join" name="Aprovado" sourceRef="Gateway_aprovacao_materiais" targetRef="Gateway_join_paralelo" />
+    <bpmn:sequenceFlow id="Flow_reprovado_rever" name="Reprovado" sourceRef="Gateway_aprovacao_materiais" targetRef="Task_rever_materiais" />
+    <bpmn:sequenceFlow id="Flow_rever_submeter" sourceRef="Task_rever_materiais" targetRef="Gateway_join_design" />
+    <bpmn:sequenceFlow id="Flow_join_design_submeter" sourceRef="Gateway_join_design" targetRef="Task_submeter_aprovacao" />
+    <bpmn:sequenceFlow id="Flow_aprovado_para_lojas" name="Materiais disponíveis" sourceRef="Gateway_aprovacao_materiais" targetRef="Task_preparar_kits" />
+    <bpmn:sequenceFlow id="Flow_configurar_testar" sourceRef="Task_configurar_shopify" targetRef="Task_realizar_testes" />
+    <bpmn:sequenceFlow id="Flow_testar_gateway" sourceRef="Task_realizar_testes" targetRef="Gateway_testes_ok" />
+    <bpmn:sequenceFlow id="Flow_conforme_join" name="Conforme" sourceRef="Gateway_testes_ok" targetRef="Gateway_join_paralelo" />
+    <bpmn:sequenceFlow id="Flow_falhou_corrigir" name="Falhou" sourceRef="Gateway_testes_ok" targetRef="Task_corrigir_configuracao" />
+    <bpmn:sequenceFlow id="Flow_corrigir_configurar" sourceRef="Task_corrigir_configuracao" targetRef="Gateway_join_ecommerce" />
+    <bpmn:sequenceFlow id="Flow_join_ecommerce_configurar" sourceRef="Gateway_join_ecommerce" targetRef="Task_configurar_shopify" />
+    <bpmn:sequenceFlow id="Flow_kits_notificar" sourceRef="Task_preparar_kits" targetRef="Task_notificar_responsaveis" />
+    <bpmn:sequenceFlow id="Flow_notificar_catch" sourceRef="Task_notificar_responsaveis" targetRef="CatchEvent_confirmacao_recepcao" />
+    <bpmn:sequenceFlow id="Flow_catch_afixar" sourceRef="CatchEvent_confirmacao_recepcao" targetRef="Task_afixar_cartazes" />
+    <bpmn:sequenceFlow id="Flow_afixar_etiquetar" sourceRef="Task_afixar_cartazes" targetRef="Task_etiquetar_artigos" />
+    <bpmn:sequenceFlow id="Flow_etiquetar_reorganizar" sourceRef="Task_etiquetar_artigos" targetRef="Task_reorganizar_layout" />
+    <bpmn:sequenceFlow id="Flow_reorganizar_fotos" sourceRef="Task_reorganizar_layout" targetRef="Task_registar_fotos" />
+    <bpmn:sequenceFlow id="Flow_fotos_join" sourceRef="Task_registar_fotos" targetRef="Gateway_join_paralelo" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_processo3">
+      <bpmndi:BPMNShape id="Participant_retailmax_di" bpmnElement="Participant_retailmax" isHorizontal="true">
+        <dc:Bounds x="150" y="80" width="1500" height="1500" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_lojas_di" bpmnElement="Lane_lojas" isHorizontal="true">
+        <dc:Bounds x="180" y="960" width="1470" height="620" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_ecommerce_di" bpmnElement="Lane_ecommerce" isHorizontal="true">
+        <dc:Bounds x="180" y="680" width="1470" height="280" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_design_di" bpmnElement="Lane_design" isHorizontal="true">
+        <dc:Bounds x="180" y="360" width="1470" height="320" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_marketing_di" bpmnElement="Lane_marketing" isHorizontal="true">
+        <dc:Bounds x="180" y="80" width="1470" height="280" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_plano_aprovado_di" bpmnElement="StartEvent_plano_aprovado">
+        <dc:Bounds x="262" y="202" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="240" y="245" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_split_paralelo_di" bpmnElement="Gateway_split_paralelo" isMarkerVisible="true">
+        <dc:Bounds x="375" y="195" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="357" y="252" width="86" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_join_paralelo_di" bpmnElement="Gateway_join_paralelo" isMarkerVisible="true">
+        <dc:Bounds x="1375" y="195" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1340" y="252" width="120" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_autorizar_ativacao_di" bpmnElement="Task_autorizar_ativacao">
+        <dc:Bounds x="1490" y="180" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_emitir_comunicacao_oficial_di" bpmnElement="Task_emitir_comunicacao_oficial">
+        <dc:Bounds x="1490" y="290" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Timer_15dias_di" bpmnElement="Timer_15dias">
+        <dc:Bounds x="1522" y="402" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1505" y="445" width="70" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubProcess_analise_performance_di" bpmnElement="SubProcess_analise_performance" isExpanded="false">
+        <dc:Bounds x="1490" y="480" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_campanha_encerrada_di" bpmnElement="EndEvent_campanha_encerrada">
+        <dc:Bounds x="1522" y="582" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1500" y="625" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_criar_materiais_di" bpmnElement="Task_criar_materiais">
+        <dc:Bounds x="500" y="460" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_join_design_di" bpmnElement="Gateway_join_design" isMarkerVisible="true">
+        <dc:Bounds x="635" y="475" width="50" height="50" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_submeter_aprovacao_di" bpmnElement="Task_submeter_aprovacao">
+        <dc:Bounds x="700" y="460" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_aprovacao_materiais_di" bpmnElement="Gateway_aprovacao_materiais" isMarkerVisible="true">
+        <dc:Bounds x="895" y="475" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="880" y="532" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_rever_materiais_di" bpmnElement="Task_rever_materiais">
+        <dc:Bounds x="700" y="580" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_join_ecommerce_di" bpmnElement="Gateway_join_ecommerce" isMarkerVisible="true">
+        <dc:Bounds x="440" y="775" width="50" height="50" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_configurar_shopify_di" bpmnElement="Task_configurar_shopify">
+        <dc:Bounds x="500" y="760" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_realizar_testes_di" bpmnElement="Task_realizar_testes">
+        <dc:Bounds x="700" y="760" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_testes_ok_di" bpmnElement="Gateway_testes_ok" isMarkerVisible="true">
+        <dc:Bounds x="895" y="775" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="880" y="832" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_corrigir_configuracao_di" bpmnElement="Task_corrigir_configuracao">
+        <dc:Bounds x="700" y="880" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_preparar_kits_di" bpmnElement="Task_preparar_kits">
+        <dc:Bounds x="980" y="1020" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_notificar_responsaveis_di" bpmnElement="Task_notificar_responsaveis">
+        <dc:Bounds x="1160" y="1020" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="CatchEvent_confirmacao_recepcao_di" bpmnElement="CatchEvent_confirmacao_recepcao">
+        <dc:Bounds x="1332" y="1042" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1308" y="1085" width="85" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_afixar_cartazes_di" bpmnElement="Task_afixar_cartazes">
+        <dc:Bounds x="980" y="1160" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_etiquetar_artigos_di" bpmnElement="Task_etiquetar_artigos">
+        <dc:Bounds x="1160" y="1160" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_reorganizar_layout_di" bpmnElement="Task_reorganizar_layout">
+        <dc:Bounds x="1340" y="1160" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_registar_fotos_di" bpmnElement="Task_registar_fotos">
+        <dc:Bounds x="1520" y="1160" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_inicio_gateway_split_di" bpmnElement="Flow_inicio_gateway_split">
+        <di:waypoint x="298" y="220" />
+        <di:waypoint x="375" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_join_para_autorizar_di" bpmnElement="Flow_join_para_autorizar">
+        <di:waypoint x="1425" y="220" />
+        <di:waypoint x="1490" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_autorizar_para_emitir_di" bpmnElement="Flow_autorizar_para_emitir">
+        <di:waypoint x="1550" y="260" />
+        <di:waypoint x="1550" y="290" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_emitir_para_timer_di" bpmnElement="Flow_emitir_para_timer">
+        <di:waypoint x="1550" y="370" />
+        <di:waypoint x="1550" y="402" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_timer_para_analise_di" bpmnElement="Flow_timer_para_analise">
+        <di:waypoint x="1550" y="438" />
+        <di:waypoint x="1550" y="480" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_analise_para_fim_di" bpmnElement="Flow_analise_para_fim">
+        <di:waypoint x="1550" y="560" />
+        <di:waypoint x="1550" y="582" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_split_para_design_di" bpmnElement="Flow_split_para_design">
+        <di:waypoint x="400" y="245" />
+        <di:waypoint x="400" y="500" />
+        <di:waypoint x="500" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_split_para_ecommerce_di" bpmnElement="Flow_split_para_ecommerce">
+        <di:waypoint x="400" y="245" />
+        <di:waypoint x="400" y="800" />
+        <di:waypoint x="440" y="800" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_join_ecommerce_configurar_di" bpmnElement="Flow_join_ecommerce_configurar">
+        <di:waypoint x="490" y="800" />
+        <di:waypoint x="500" y="800" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_split_para_lojas_aguarda_di" bpmnElement="Flow_split_para_lojas_aguarda">
+        <di:waypoint x="400" y="245" />
+        <di:waypoint x="400" y="1060" />
+        <di:waypoint x="980" y="1060" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_criar_submeter_di" bpmnElement="Flow_criar_submeter">
+        <di:waypoint x="620" y="500" />
+        <di:waypoint x="635" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_join_design_submeter_di" bpmnElement="Flow_join_design_submeter">
+        <di:waypoint x="685" y="500" />
+        <di:waypoint x="700" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_submeter_gateway_di" bpmnElement="Flow_submeter_gateway">
+        <di:waypoint x="820" y="500" />
+        <di:waypoint x="895" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_aprovado_join_di" bpmnElement="Flow_aprovado_join">
+        <di:waypoint x="945" y="500" />
+        <di:waypoint x="1400" y="500" />
+        <di:waypoint x="1400" y="245" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1160" y="482" width="50" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_reprovado_rever_di" bpmnElement="Flow_reprovado_rever">
+        <di:waypoint x="920" y="525" />
+        <di:waypoint x="920" y="620" />
+        <di:waypoint x="820" y="620" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="928" y="565" width="57" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rever_submeter_di" bpmnElement="Flow_rever_submeter">
+        <di:waypoint x="700" y="620" />
+        <di:waypoint x="660" y="620" />
+        <di:waypoint x="660" y="525" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_aprovado_para_lojas_di" bpmnElement="Flow_aprovado_para_lojas">
+        <di:waypoint x="920" y="525" />
+        <di:waypoint x="920" y="1060" />
+        <di:waypoint x="980" y="1060" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="930" y="780" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_configurar_testar_di" bpmnElement="Flow_configurar_testar">
+        <di:waypoint x="620" y="800" />
+        <di:waypoint x="700" y="800" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_testar_gateway_di" bpmnElement="Flow_testar_gateway">
+        <di:waypoint x="820" y="800" />
+        <di:waypoint x="895" y="800" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_conforme_join_di" bpmnElement="Flow_conforme_join">
+        <di:waypoint x="945" y="800" />
+        <di:waypoint x="1400" y="800" />
+        <di:waypoint x="1400" y="245" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1160" y="782" width="50" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_falhou_corrigir_di" bpmnElement="Flow_falhou_corrigir">
+        <di:waypoint x="920" y="825" />
+        <di:waypoint x="920" y="920" />
+        <di:waypoint x="820" y="920" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="928" y="865" width="35" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_corrigir_configurar_di" bpmnElement="Flow_corrigir_configurar">
+        <di:waypoint x="700" y="920" />
+        <di:waypoint x="465" y="920" />
+        <di:waypoint x="465" y="825" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_kits_notificar_di" bpmnElement="Flow_kits_notificar">
+        <di:waypoint x="1100" y="1060" />
+        <di:waypoint x="1160" y="1060" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_notificar_catch_di" bpmnElement="Flow_notificar_catch">
+        <di:waypoint x="1280" y="1060" />
+        <di:waypoint x="1332" y="1060" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_catch_afixar_di" bpmnElement="Flow_catch_afixar">
+        <di:waypoint x="1350" y="1078" />
+        <di:waypoint x="1350" y="1140" />
+        <di:waypoint x="1040" y="1140" />
+        <di:waypoint x="1040" y="1160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_afixar_etiquetar_di" bpmnElement="Flow_afixar_etiquetar">
+        <di:waypoint x="1100" y="1200" />
+        <di:waypoint x="1160" y="1200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_etiquetar_reorganizar_di" bpmnElement="Flow_etiquetar_reorganizar">
+        <di:waypoint x="1280" y="1200" />
+        <di:waypoint x="1340" y="1200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_reorganizar_fotos_di" bpmnElement="Flow_reorganizar_fotos">
+        <di:waypoint x="1460" y="1200" />
+        <di:waypoint x="1520" y="1200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_fotos_join_di" bpmnElement="Flow_fotos_join">
+        <di:waypoint x="1640" y="1200" />
+        <di:waypoint x="1680" y="1200" />
+        <di:waypoint x="1680" y="220" />
+        <di:waypoint x="1425" y="220" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_responsaveis_loja_di" bpmnElement="Participant_responsaveis_loja" isHorizontal="true">
+        <dc:Bounds x="150" y="1620" width="1500" height="120" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="MsgFlow_notifica_lojas_di" bpmnElement="MsgFlow_notifica_lojas">
+        <di:waypoint x="1220" y="1100" />
+        <di:waypoint x="1220" y="1620" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1242" y="1350" width="66" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MsgFlow_confirmacao_lojas_di" bpmnElement="MsgFlow_confirmacao_lojas">
+        <di:waypoint x="1300" y="1620" />
+        <di:waypoint x="1350" y="1078" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1360" y="1350" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MsgFlow_registo_fotografico_di" bpmnElement="MsgFlow_registo_fotografico">
+        <di:waypoint x="1580" y="1240" />
+        <di:waypoint x="1580" y="1620" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1590" y="1420" width="80" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmndi:BPMNDiagram>
+    <bpmndi:BPMNPlane bpmnElement="SubProcess_analise_performance">
+      <bpmndi:BPMNShape id="SubStart_analise_di" bpmnElement="SubStart_analise">
+        <dc:Bounds x="82" y="80" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="56" y="123" width="90" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubTask_recolher_dados_di" bpmnElement="SubTask_recolher_dados">
+        <dc:Bounds x="170" y="60" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubTask_calcular_roi_di" bpmnElement="SubTask_calcular_roi">
+        <dc:Bounds x="340" y="60" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubTask_comparar_benchmarks_di" bpmnElement="SubTask_comparar_benchmarks">
+        <dc:Bounds x="510" y="60" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubTask_elaborar_relatorio_di" bpmnElement="SubTask_elaborar_relatorio">
+        <dc:Bounds x="680" y="60" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubTask_submeter_relatorio_di" bpmnElement="SubTask_submeter_relatorio">
+        <dc:Bounds x="850" y="60" width="120" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SubEnd_analise_di" bpmnElement="SubEnd_analise">
+        <dc:Bounds x="1022" y="80" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1000" y="123" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SubFlow_start_recolher_di" bpmnElement="SubFlow_start_recolher">
+        <di:waypoint x="118" y="98" />
+        <di:waypoint x="170" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SubFlow_recolher_calcular_di" bpmnElement="SubFlow_recolher_calcular">
+        <di:waypoint x="290" y="100" />
+        <di:waypoint x="340" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SubFlow_calcular_comparar_di" bpmnElement="SubFlow_calcular_comparar">
+        <di:waypoint x="460" y="100" />
+        <di:waypoint x="510" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SubFlow_comparar_relatorio_di" bpmnElement="SubFlow_comparar_relatorio">
+        <di:waypoint x="630" y="100" />
+        <di:waypoint x="680" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SubFlow_relatorio_submeter_di" bpmnElement="SubFlow_relatorio_submeter">
+        <di:waypoint x="800" y="100" />
+        <di:waypoint x="850" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SubFlow_submeter_fim_di" bpmnElement="SubFlow_submeter_fim">
+        <di:waypoint x="970" y="100" />
+        <di:waypoint x="1022" y="98" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,195 @@
+1. Contexto
+A RetailMax é uma cadeia portuguesa de retalho de moda fundada em 2005, com sede no Porto e
+presença em todo o território nacional através de 34 lojas físicas distribuídas pelos principais
+centros comerciais e zonas de comércio urbano. Em 2018, a empresa lançou a sua plataforma de e-
+commerce, que representa atualmente cerca de 28% do volume de negócios total.
+Com mais de 1.200 colaboradores e um catálogo de mais de 8.000 referências de produto por
+temporada, a RetailMax opera em três segmentos de mercado: moda feminina, moda masculina e
+acessórios. A empresa trabalha com uma rede de cerca de 60 fornecedores, maioritariamente
+localizados em Portugal, Espanha e países do sudeste asiático, com prazos de entrega e condições
+comerciais muito distintas entre si.
+Nos últimos anos, o crescimento acelerado da empresa, tanto em volume de vendas como em
+complexidade operacional, revelou fragilidades significativas na forma como os processos de
+negócio estão documentados e executados. Processos que eram geridos de forma informal e com
+base no conhecimento individual dos colaboradores passaram a ser fonte de erros recorrentes,
+duplicação de esforço, atrasos na resposta ao cliente e dificuldades de integração entre
+departamentos.
+Face a este diagnóstico, a administração da RetailMax aprovou um projeto de transformação
+operacional com dois objetivos centrais: documentar formalmente os processos de negócio críticos
+da organização e identificar oportunidades de melhoria e automatização. A empresa contratou uma
+consultora externa para liderar este projeto, e é nesse âmbito que a vossa equipa foi mobilizada.
+O projeto abrange cinco grandes áreas funcionais da RetailMax: cadeia de abastecimento, gestão de
+devoluções, marketing e campanhas, gestão de recursos humanos e atendimento ao cliente. Para
+cada área, foi produzido um conjunto de documentos de levantamento de requisitos, entrevistas
+com responsáveis de departamento, registos de incidentes e fluxos informais já existentes em papel,
+que serviram de base para a descrição dos processos que se seguem.
+É importante notar que a RetailMax utiliza um ERP central (Microsoft Dynamics 365) integrado
+com a plataforma de e-commerce (Shopify), com o sistema de gestão de armazém (WMS) e com a
+plataforma de recursos humanos (Personio). As integrações existem mas são parciais, havendo
+ainda muitas etapas manuais e comunicação por email entre sistemas e pessoas. A modelação dos
+processos deve refletir esta realidade.
+1.1. Descrição do Processo 1. Encomenda a Fornecedor e Receção de Mercadoria
+O departamento de Compras deteta que o stock de um determinado artigo atingiu o nível mínimo
+definido no ERP e inicia o processo de reaprovisionamento. Este nível mínimo é calculado
+automaticamente pelo sistema com base nas vendas dos últimos 90 dias e na sazonalidade histórica
+do artigo.
+O gestor de compras consulta a lista de fornecedores homologados e seleciona o mais adequado
+com base no preço unitário, prazo de entrega e histórico de qualidade. De seguida, elabora uma
+ordem de compra no ERP e envia-a por email ao fornecedor. O processo fica suspenso até que o
+fornecedor responda por email a confirmar ou rejeitar a encomenda.
+• Se o fornecedor rejeitar, o gestor de compras seleciona um fornecedor alternativo e repete o
+processo de envio.
+4
+• Se o fornecedor confirmar, é registada a data de entrega prevista no ERP e o processo aguarda
+5 dias úteis, correspondentes ao prazo de carência para preparação e expedição da
+encomenda.
+Após esse período, a mercadoria chega ao armazém central em Braga. O responsável de armazém
+executa um sub-processo de Receção de Mercadoria que inclui: conferência de quantidades face à
+ordem de compra, verificação do estado físico dos artigos e registo no WMS. Caso existam artigos
+danificados ou em falta, é gerada uma reclamação formal ao fornecedor e o processo aguarda 3 dias
+úteis pela resposta, que pode resultar em reenvio parcial, substituição total ou emissão de nota de
+crédito. No final, o responsável de armazém dá baixa da ordem de compra no ERP e os artigos
+ficam disponíveis para distribuição às lojas.
+1.2. Descrição do Processo 2. Gestão de Devoluções de Clientes
+Um cliente pode iniciar uma devolução através de dois canais distintos, loja física ou plataforma
+online, sendo que ambos convergem para um processo comum de validação e tratamento.
+• Canal Online: O cliente submete o pedido de devolução na plataforma de e-commerce. O
+sistema valida automaticamente se a compra tem menos de 30 dias e se o artigo consta na
+lista de artigos devolvíveis (excluem-se artigos de saldos com etiqueta "venda final" e artigos
+de higiene). Se a validação falhar, é enviado um email automático ao cliente com a
+justificação da rejeição e o processo termina. Se a validação for bem-sucedida, o cliente
+recebe instruções de devolução por email e o processo aguarda que o cliente envie o artigo
+fisicamente, sendo que o sistema monitoriza a chegada durante um máximo de 7 dias
+corridos. Se o artigo não chegar nesse prazo, o pedido é cancelado automaticamente e o
+cliente é notificado.
+• Canal Loja Física: O colaborador de loja recebe o artigo presencialmente, valida
+manualmente as condições de devolução (prazo, estado do artigo, apresentação de talão) e
+regista o pedido no ERP.
+Após a receção válida do artigo (independentemente do canal), decorrem em paralelo as seguintes
+atividades:
+• O departamento de qualidade inspeciona o estado do artigo e classifica-o em três categorias:
+revenda em loja, encaminhamento para outlet ou abate com destruição do artigo.
+• O departamento financeiro processa o reembolso ao cliente na forma acordada: vale de
+desconto para compras futuras, transferência bancária (com prazo de 5 dias úteis para
+processamento) ou estorno no cartão de crédito.
+Apenas após a conclusão de ambas as atividades paralelas é que o processo de devolução é
+encerrado e o cliente recebe um email de confirmação com o resumo da operação.
+A logística de transporte é gerida por uma empresa sub-contratada pela RetailMax.
+1.3. Descrição do Processo 3. Lançamento de Campanha Promocional
+O processo inicia-se quando o diretor de marketing aprova o plano de campanhas trimestral,
+documento que inclui a calendarização, os artigos abrangidos, as mecânicas de desconto e os canais
+de comunicação a utilizar.
+A partir da aprovação, decorrem em paralelo três fluxos de trabalho independentes:
+5
+1. Equipa de Design: cria os materiais gráficos para os diferentes canais (banners digitais,
+publicações para redes sociais, materiais para montras e sinalética interior de loja). Os
+materiais são submetidos ao diretor de marketing para aprovação. Se reprovados, a equipa
+revê com base no feedback recebido e resubmete. Este ciclo pode repetir-se até aprovação
+final.
+2. Equipa de E-commerce: configura as promoções na plataforma Shopify, aplica os códigos
+de desconto, define as regras de elegibilidade e realiza testes de validação em ambiente de
+staging. Caso os testes falhem, a configuração é corrigida e os testes repetidos até estarem
+conformes.
+3. Equipa de Lojas Físicas: prepara os kits de comunicação física (impressão de cartazes,
+fichas de produto, etiquetas de preço promocional) e envia-os às lojas por transportadora.
+Paralelamente, notifica os responsáveis de loja por email com as instruções de montagem. O
+processo fica suspenso até que todos os responsáveis de loja confirmem a receção dos
+materiais por email. Após confirmação recebida de todos os responsáveis de loja, os
+colaboradores de cada loja executam um sub-processo de Montagem de Campanha em Loja
+que inclui: afixação de cartazes, etiquetagem dos artigos em promoção, reorganização do
+layout do ponto de venda e registo fotográfico enviado à equipa central para validação.
+Apenas quando os três fluxos paralelos estão concluídos é que o diretor de marketing autoriza a
+ativação da campanha no dia definido, emitindo uma comunicação oficial a todos os canais. Ao fim
+de 15 dias do lançamento, a equipa de marketing recolhe os dados de vendas do ERP e da
+plataforma de e-commerce e executa um sub-processo de Análise de Performance que inclui o
+cálculo do ROI da campanha, a comparação com benchmarks históricos e a elaboração de um
+relatório final submetido à administração.
+1.4. Descrição do Processo 4. Integração e Onboarding de Novo Colaborador
+O processo é desencadeado quando um candidato aceita formalmente uma proposta de emprego
+enviada pelo departamento de Recursos Humanos. A aceitação é comunicada por email pelo
+candidato, momento a partir do qual o processo de integração é iniciado.
+Após receção do email de aceitação, decorrem em paralelo as seguintes atividades preparatórias,
+que devem estar todas concluídas antes da data de início do colaborador:
+• O departamento de RH recolhe a documentação legal necessária (contrato de trabalho, dados
+fiscais, ficha de saúde ocupacional) e agenda uma consulta de medicina do trabalho. O
+processo aguarda 2 dias úteis para confirmação da data da consulta pela clínica parceira, que
+responde por email. Após a consulta, o RH regista o resultado no sistema Personio e emite o
+contrato para assinatura. O processo fica suspenso até que o colaborador devolva o contrato
+assinado, o que pode ser feito presencialmente ou por email com documento digitalizado.
+• O departamento de TI executa um sub-processo de Provisionamento de Acessos que inclui:
+criação de conta de email corporativo, atribuição de perfis de acesso ao ERP consoante a
+função, configuração do equipamento informático e envio das credenciais ao novo
+colaborador por email seguro.
+• O responsável direto do novo colaborador elabora o plano de acolhimento para os primeiros
+30 dias, que inclui sessões de formação, reuniões de apresentação com a equipa e definição
+de objetivos iniciais. Este plano é submetido ao diretor de departamento para aprovação. Se
+reprovado, é revisto e resubmetido.
+No primeiro dia de trabalho, o colaborador passa por uma sessão de onboarding presencial
+conduzida pelo RH, onde são apresentadas as políticas da empresa, os procedimentos de segurança
+6
+e os benefícios. De seguida, o responsável direto acompanha o novo colaborador nas primeiras
+reuniões com a equipa e dá início à execução do plano de acolhimento. Ao fim de 30 dias, o
+responsável direto realiza uma reunião de avaliação do período de integração e preenche um
+formulário de feedback no Personio. O RH analisa o feedback e decide se o colaborador transita
+para o regime normal de avaliação de desempenho ou se é definido um plano de acompanhamento
+adicional de 30 dias.
+1.5. Descrição do Processo 5. Gestão de Reclamações de Clientes
+Uma reclamação pode ser submetida por um cliente através de quatro canais: email, formulário no
+website, presencialmente em loja ou através do Livro de Reclamações eletrónico (Portal da
+Queixa). Independentemente do canal, todas as reclamações são centralizadas na plataforma de
+gestão de reclamações do departamento de Apoio ao Cliente.
+Após registo da reclamação, o agente de apoio ao cliente classifica-a numa de três categorias de
+prioridade (baixa, média ou alta) com base na natureza do problema e no historial do cliente. A
+classificação determina o SLA de resposta: 7 dias para prioridade baixa, 3 dias para média e 24
+horas para alta.
+Em função da natureza da reclamação, o processo bifurca-se:
+• Reclamações de produto (defeito, não conformidade, descrição errada): o agente abre um
+ticket interno e encaminha para o departamento de qualidade, que executa um sub-processo
+de Análise de Produto que inclui a requisição de amostra do artigo, análise laboratorial
+interna e elaboração de parecer técnico. Este sub-processo tem uma duração máxima de 5
+dias úteis. O parecer é devolvido ao agente de apoio ao cliente, que com base nele propõe
+uma resolução ao cliente: substituição do artigo, reembolso total ou voucher de compensação.
+• Reclamações de serviço (atraso na entrega, atendimento em loja, erro em encomenda): o
+agente recolhe toda a informação relevante e contacta diretamente o responsável pelo canal
+em causa (responsável de loja ou coordenador de logística) solicitando esclarecimento por
+email. O processo fica suspenso até receber resposta, com um prazo máximo de 2 dias úteis.
+Com base na resposta recebida, o agente formula uma proposta de resolução.
+Em ambos os casos, a proposta de resolução é enviada ao cliente por email ou por carta, conforme a
+preferência indicada pelo cliente no momento da reclamação. O processo aguarda a resposta do
+cliente durante 5 dias corridos. Se o cliente aceitar, a resolução é executada (reembolso, envio de
+novo artigo, etc.) e a reclamação é encerrada. Se o cliente não responder no prazo, a reclamação é
+automaticamente encerrada como "sem resposta". Se o cliente rejeitar a proposta, a reclamação é
+escalada para o diretor de apoio ao cliente, que analisa o caso e decide em última instância,
+podendo envolver o departamento jurídico se necessário.
+No final do mês, o departamento de apoio ao cliente executa um sub-processo de Reporte Mensal
+de Reclamações que agrega todos os casos encerrados, calcula indicadores de qualidade (taxa de
+resolução, tempo médio de resposta, NPS pós-reclamação) e envia o relatório por email à
+administração e aos diretores de departamento.
+7
+2. Enunciado PL-1
+Leia atentamente o contexto e descrição dos processos.
+Para cada processo deverá:
+• Criar um diagrama BPMN completo e correto.
+• Modelar os sub-processos como sub-processos colapsados no diagrama principal, com
+detalhe em diagrama separado.
+• Assegurar que os diagramas são legíveis e que respeitam as convenções de layout BPMN.
+• Sugerir uma melhoria (por processo) indicando de que forma essa melhoria impacta a solução
+(por exemplo: aumento da eficiência do processo e explicar de que forma isso acontece).
+Adicionalmente, com base na informação apresentada, deverá desenhar um diagrama de
+arquitectura de vista lógica de nível 2 dos sistemas da RetailMax.
+2.1. Entregáveis
+• Diagramas de cada processo em formato imagem (jpg ou png) legivel.
+• Diagramas de arquitectura em formato imagem (jpg ou png) legivel.
+• Documento PDF com:
+o todos os diagramas incorporados
+o justificação das opções de modelação tomadas (máximo 2 páginas por processo),
+incluindo a identificação explícita dos elementos BPMN utilizados e a justificação
+da sua escolha.
+o identificação do alunos responsável pela modelação de cada processo.
+2.2. Regras para Entrega
+• O trabalho deve ser entregue num ficheiro comprimido (formato .zip) submetido no Moodle
+dentro dos prazos definidos.
+• O ficheiro .zip comprimido deve seguir a seguinte nomenclatura: INFOR-TTT-GGG, onde>
+o TTT corresponde à turma e
+o GGG ao vosso grupo
+o por exemplo: INFOR-3DJ-001

@@ -1,0 +1,24 @@
+- Entre lanes da mesma pool não fazer message flow
+	- (nao ser linha a tracejado, ser linha continua fluxo de sequencia)
+- Entre pools nao fazer fluxo de sequencia só fluxo de mensagem
+- Dentro da mesma lane nao podem haver 2 fluxos, isto é, dentro de um processo todos os elementos devem estar conectados por um fluxo de sequencia, O fluxo tem de ter inicio meio e fim integrando todas as atividades de uma lane
+- a forma correta de representar desvios logicos em BPMN é com uso de gateway
+	- nao usar associacoes e caixas de teixo para desvbios logicos
+	- sao para dar informacao extra nao para direcionar fluxos de execucao
+	- deve usar um gateway exclusivo
+	- é o elemento oficial para decisoes
+- Em gateways o desvio deve ser feito por fluxos de sequencia, nao fazer com fluxo de mensagem
+- dentro de uma pool so ha um evento inicial, isto é, so uma das lanes começa. se a lane A fizer task 1 e 2 e a lane B fizer task 3 e 4, nao podem ter 1 evento inicial cada e depois fazer as tarefas ao mm tempo
+	- Começa na lane A e depois acaba na lane B
+- Dentro de uma pool todsa as atividades tem de estar ligadas umas as outras pro fluxo de sequencia, nao pode sair da pool A para a pool B com mensagem depois voltar por mensagem para outra task e a primeira task da pool A e a segunda nao estarem ligadas com fluxo
+- Pools diferentes tem eventos iniciais diferentes e eventos finais diferentes, todas tem de ter os dois 
+- se existe um gateway exclusivo para acabar o processo que da processo bem sucedido ou mal sucedido isto da origem a dois fins de processo, nao a duas tasks a dizer bem suceddido e mal sucediido que convergem para o mesmo fim de processo, isso esta errado
+- É Preciso meter anotacoes e legendas nos gateways
+- É preciso meter anotacoes e legendas nas saidas dos gateways
+- Quiando queremos acabar um processo ou comecar com eventos nao final e incial
+	- evento catch para comecar
+	- evento throw para acabar
+	- NUNCA O CONTRARIO
+- Quando é para indicar um delay nao meter o relogio no canto da task meter entre o fluxo entre tasks
+	- relogio no canto da task demonstra tempo para realizar task e nao delay entre tasks
+- quando dissermos que a tarefa deve demorar no máximo 1 hora uma seta a sair do relogio no canto da task indica "se nao conseguir acabar no tempo x a task"

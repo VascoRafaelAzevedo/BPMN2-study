@@ -1,0 +1,8 @@
+- Há 4 elementos basicos que cobrem 80% das modelações
+	- Objectos de Fluxo
+		- Event - representa coisas que acontecem instantaneamente
+		- Activity - trabalho realizado dentro de um processo
+		- Gateway - controlam o fluxo de execução do processo
+	- Conectores
+		- Flow - Impões restricoes temporais entre os objetos de fluxo
+	- 
